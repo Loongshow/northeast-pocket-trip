@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="robots" content="noindex, nofollow">
+  <title>行程清单</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: #14263b;
+      background: #f5f7fb;
+      --muted: #4e6075;
+      --line: #dbe3ee;
+      --accent: #194c92;
+      --pale: #eaf1fd;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; min-width: 0; }
+    button, input { font: inherit; }
+    button, label, summary { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid #2865b9; outline-offset: 3px; }
+    [hidden] { display: none !important; }
+    .shell { max-width: 45rem; margin-inline: auto; padding-inline: clamp(.875rem, 4vw, 1.5rem); }
+    .top { position: sticky; top: 0; z-index: 1; background: #f5f7fb; border-bottom: 1px solid var(--line); }
+    .top .shell { padding-block: max(1rem, env(safe-area-inset-top)) .75rem; }
+    .meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; justify-content: space-between; margin: 0 0 .75rem; color: var(--muted); font-size: .875rem; }
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; background: #e8edf5; padding: .25rem; border-radius: .875rem; }
+    .tabs button { border: 0; border-radius: .625rem; min-height: 2.75rem; padding: .25rem; background: transparent; color: #41536c; cursor: pointer; font-weight: 650; }
+    .tabs button[aria-selected="true"] { color: var(--accent); background: #fff; box-shadow: 0 1px 2px #14263b19; }
+    main.shell { padding-block: .875rem max(2rem, env(safe-area-inset-bottom)); }
+    .status { min-height: 1.35rem; margin: 0 .125rem .625rem; color: var(--muted); font-size: .875rem; }
+    .card { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line); border-radius: 1rem; background: #fff; }
+    .card > li { padding: .85rem .9rem; }
+    .card > li + li { border-top: 1px solid var(--line); }
+    .check-row { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); column-gap: .7rem; align-items: start; cursor: pointer; }
+    .check-row input { appearance: none; width: 1.25rem; height: 1.25rem; margin: .18rem 0 0; border: 1.5px solid #6b8099; border-radius: .375rem; display: grid; place-content: center; cursor: pointer; }
+    .check-row input:checked { background: var(--accent); border-color: var(--accent); }
+    .check-row input:checked::after { content: ""; display: block; width: .55rem; height: .33rem; transform: translateY(-.06rem) rotate(-45deg); border-left: 2px solid white; border-bottom: 2px solid white; }
+    .check-row input:checked + .copy strong { text-decoration: line-through; color: var(--muted); }
+    .check-row strong, .activity strong { font-size: 1rem; line-height: 1.45; font-weight: 700; }
+    .copy, .activity > div { min-width: 0; }
+    .detail { display: block; margin-top: .23rem; color: var(--muted); font-size: .9375rem; line-height: 1.55; }
+    .when { display: inline-block; margin-bottom: .25rem; color: var(--accent); font-size: .875rem; font-weight: 650; }
+    .small-link { display: inline-flex; align-items: center; min-height: 2.75rem; margin: .15rem 0 -.48rem 2.1rem; font-size: .875rem; color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+    .activity { display: grid; grid-template-columns: 3.1rem minmax(0, 1fr); gap: .7rem; }
+    .date { align-self: start; justify-self: start; border-radius: .45rem; padding: .22rem .4rem; background: var(--pale); color: var(--accent); font-weight: 650; font-size: .875rem; line-height: 1.4; white-space: nowrap; }
+    .foot { color: var(--muted); font-size: .875rem; line-height: 1.5; margin: .8rem .125rem 0; }
+    .panel + .panel { margin-top: .85rem; }
+    .enhanced .panel { margin-top: 0; }
+    @media (min-width: 42rem) {
+      .top .shell { padding-top: 1.4rem; }
+      .card > li { padding: .95rem 1.15rem; }
+    }
+    @media (forced-colors: active) {
+      .tabs button[aria-selected="true"] { outline: 2px solid Highlight; }
+      .check-row input { appearance: auto; }
+      .check-row input:checked::after { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="shell">
+      <p class="meta"><span>2027.01.07–01.13</span><span>北京时间</span></p>
+      <nav class="tabs" aria-label="清单分类" hidden>
+        <button type="button" id="tab-todo" aria-controls="todo">待办</button>
+        <button type="button" id="tab-book" aria-controls="book">提前预约</button>
+        <button type="button" id="tab-play" aria-controls="play">游玩</button>
+      </nav>
+    </div>
+  </header>
+  <main class="shell">
+    <section id="todo" class="panel" aria-label="待办">
+      <p class="status" aria-live="polite" hidden></p>
+      <ul class="card">
+        <li><label class="check-row"><input type="checkbox" id="harbin-arrival"><span class="copy"><strong>确认禧中心入住和寄存</strong><span class="detail">1/8 晚汇合。把订单定位发给同行人，确认朋友白天寄存和你晚到的入住方式。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="zhalong-ride"><span class="copy"><strong>约扎龙往返用车</strong><span class="detail">1/9 目标 14:30 训飞，13:15–13:30 前到景区入口。当天先确认训飞有没有调整。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="grill"><span class="copy"><strong>问敬璇烧烤（合意店）能否留桌</strong><span class="detail">1/9 周六，计划 17:30–18:00 吃饭。想试家庭拌肉和牛胸口。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="changbaishan-arrival"><span class="copy"><strong>确认二道白河酒店能晚到</strong><span class="detail">1/10 如乘直达动车，晚上抵达长白山站。提前问前台入住时间和接站方式。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="tianchi-weather"><span class="copy"><strong>看北景区和天池当天公告</strong><span class="detail">1/10 晚、1/11 清早各查一次。只关天池就逛北景区低海拔景点，全关改恩都里和温泉。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="return"><span class="copy"><strong>定 1/13 返程</strong><span class="detail">查延吉西站或延吉朝阳川机场。订好后再决定早上要不要去水上市场。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="pack"><span class="copy"><strong>准备证件和防寒装备</strong><span class="detail">购票证件原件、防滑保暖鞋、护耳帽、防风手套、暖贴和充电宝。</span></span></label></li>
+      </ul>
+    </section>
+    <section id="book" class="panel" aria-label="提前预约">
+      <p class="status" aria-live="polite" hidden></p>
+      <ul class="card">
+        <li><label class="check-row"><input type="checkbox" id="rooms"><span class="copy"><span class="when">先订住宿</span><br><strong>核对 1/7–1/12 每晚住哪</strong><span class="detail">1/7 朋友自行住哈尔滨；1/8 禧中心；1/9 齐齐哈尔；1/10 和 1/11 二道白河同一家；1/12 延吉一晚。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="ice-ticket"><span class="copy"><span class="when">先买景区票</span><br><strong>1/8 冰雪大世界 · 朋友购票</strong><span class="detail">按同行人姓名实名购票。热门项目预约规则在入园前查当天公告。</span></span></label><a class="small-link" href="https://ice.hrbicesnow.com/" target="_blank" rel="noopener">冰雪大世界官网</a></li>
+        <li><label class="check-row"><input type="checkbox" id="rail-jan9"><span class="copy"><span class="when">12/26 起查票</span><br><strong>1/9 哈尔滨 → 齐齐哈尔</strong><span class="detail">目标 09:00 前后出发、11:30 前到。齐齐哈尔站或齐齐哈尔南站均可。</span></span></label><a class="small-link" href="https://www.12306.cn/" target="_blank" rel="noopener">铁路 12306</a></li>
+        <li><label class="check-row"><input type="checkbox" id="rail-jan10"><span class="copy"><span class="when">12/27 起查票</span><br><strong>1/10 齐齐哈尔 → 长白山</strong><span class="detail">先搜齐齐哈尔南直达长白山站（经哈尔滨）。想早到可查哈尔滨西同站换乘。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="rail-jan12"><span class="copy"><span class="when">12/29 起查火车票</span><br><strong>1/12 长白山 → 延吉</strong><span class="detail">想中午前后到，先查二道白河上午直达客运。坐动车就查长白山站到延吉西。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="rail-jan13"><span class="copy"><span class="when">12/30 起查火车票</span><br><strong>1/13 延吉返程票</strong><span class="detail">坐火车按车站起售时间查票。坐飞机可以先看合适的时段。</span></span></label></li>
+        <li><label class="check-row"><input type="checkbox" id="north-slope"><span class="copy"><span class="when">1/4 18:00 预约</span><br><strong>1/11 长白山北景区</strong><span class="detail">微信搜「长白山」官方小程序，选靠早的北景区时段。想上天池同时确认主峰车票。</span></span></label></li>
+      </ul>
+      <p class="foot">火车起售按各站时间，景区放票以官方最新公告为准。</p>
+    </section>
+    <section id="play" class="panel" aria-label="游玩">
+      <ul class="card">
+        <li class="activity"><time class="date" datetime="2027-01-07">1/7</time><div><strong>哈尔滨 · 朋友先到</strong><span class="detail">到得早就逛中央大街、看索菲亚教堂夜景。住哈尔滨。</span></div></li>
+        <li class="activity"><time class="date" datetime="2027-01-08">1/8</time><div><strong>冰雪大世界 · 晚上汇合</strong><span class="detail">朋友下午进园看冰雕，待到亮灯。你晚上抵达后去禧中心。</span></div></li>
+        <li class="activity"><time class="date" datetime="2027-01-09">1/9</time><div><strong>红专街早市 · 扎龙观鹤 · 齐齐哈尔烤肉</strong><span class="detail">07:00 左右逛早市，下午看 14:30 训飞，晚饭去敬璇烧烤。训飞取消可改市博物馆或龙沙公园。住齐齐哈尔。</span></div></li>
+        <li class="activity"><time class="date" datetime="2027-01-10">1/10</time><div><strong>到长白山 · 入住二道白河</strong><span class="detail">早到可逛恩都里或泡温泉。晚到就吃饭休息。</span></div></li>
+        <li class="activity"><time class="date" datetime="2027-01-11">1/11</time><div><strong>长白山北坡</strong><span class="detail">天池开就先上主峰，再看长白瀑布、聚龙温泉群、绿渊潭。住二道白河。</span></div></li>
+        <li class="activity"><time class="date" datetime="2027-01-12">1/12</time><div><strong>延吉 · 民俗园和延大夜景</strong><span class="detail">早点到就吃石锅拌饭，下午逛中国朝鲜族民俗园，天黑后去延大弹幕墙。想买特产可加西市场。住延吉。</span></div></li>
+        <li class="activity"><time class="date" datetime="2027-01-13">1/13</time><div><strong>水上市场早饭 · 返程</strong><span class="detail">时间够就去新址参花街 2599 号，吃汤饭、米肠和打糕。</span></div></li>
+      </ul>
+    </section>
+    <p class="foot" id="storage-note" hidden>勾选记录保存在这台设备的浏览器里。</p>
+  </main>
+  <script>
+    (() => {
+      const storageKey = 'northeast-pocket-trip-2027-v1';
+      const nav = document.querySelector('.tabs');
+      const tabs = Array.from(nav.querySelectorAll('button'));
+      const panels = tabs.map(tab => document.getElementById(tab.getAttribute('aria-controls')));
+      const note = document.getElementById('storage-note');
+      const checks = Array.from(document.querySelectorAll('input[type="checkbox"]'));
+      let saved = {};
+      try {
+        const value = JSON.parse(localStorage.getItem(storageKey));
+        if (value && typeof value === 'object') saved = value;
+      } catch {
+        note.textContent = '当前浏览器可能无法保存勾选记录。';
+      }
+
+      function updateProgress(panel) {
+        const items = Array.from(panel.querySelectorAll('input[type="checkbox"]'));
+        const status = panel.querySelector('.status');
+        if (!status) return;
+        status.hidden = false;
+        status.textContent = `已完成 ${items.filter(item => item.checked).length} / ${items.length}`;
+      }
+
+      for (const check of checks) {
+        check.checked = saved[check.id] === true;
+        check.addEventListener('change', () => {
+          saved[check.id] = check.checked;
+          try { localStorage.setItem(storageKey, JSON.stringify(saved)); }
+          catch { note.textContent = '当前浏览器无法保存勾选记录。'; }
+          updateProgress(check.closest('.panel'));
+        });
+      }
+
+      function activate(index, { focus = false, resetScroll = false } = {}) {
+        tabs.forEach((tab, i) => {
+          const active = i === index;
+          tab.setAttribute('aria-selected', String(active));
+          tab.tabIndex = active ? 0 : -1;
+          panels[i].hidden = !active;
+        });
+        if (resetScroll) window.scrollTo(0, 0);
+        if (focus) tabs[index].focus();
+      }
+
+      nav.setAttribute('role', 'tablist');
+      tabs.forEach((tab, index) => {
+        tab.setAttribute('role', 'tab');
+        panels[index].setAttribute('role', 'tabpanel');
+        panels[index].setAttribute('aria-labelledby', tab.id);
+        panels[index].tabIndex = 0;
+        updateProgress(panels[index]);
+        tab.addEventListener('click', () => activate(index, { resetScroll: true }));
+        tab.addEventListener('keydown', event => {
+          const next = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: tabs.length - 1 }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          activate((next + tabs.length) % tabs.length, { focus: true, resetScroll: true });
+        });
+      });
+      activate(0);
+      document.documentElement.classList.add('enhanced');
+      note.hidden = false;
+      nav.hidden = false;
+    })();
+  </script>
+</body>
+</html>
